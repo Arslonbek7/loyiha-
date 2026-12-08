@@ -1,11 +1,10 @@
-
 import os
 import tempfile
 from pypdf import PdfReader
 from pptx import Presentation
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, ContextTypes, filters
-1
+
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 
 
@@ -59,10 +58,9 @@ async def handle_document(update: Update, context: ContextTypes.DEFAULT_TYPE):
         text = extract_pdf_text(local_path) if suffix == ".pdf" else extract_pptx_text(local_path)
 
     if not text:
-        await status_msg.edit_text("Bu fayldan matn topilmadi (ehtimol skanerlangan rasm yoki bo‘sh slayd).")
+        await status_msg.edit_text("Bu fayldan matn topilmadi.")
         return
 
-    # Telegram xabar uzunligi chegarasi (4096 belgi) bo‘yicha bo‘lib yuborish
     chunk_size = 3800
     await status_msg.delete()
     for start_idx in range(0, len(text), chunk_size):
@@ -71,7 +69,7 @@ async def handle_document(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 def main():
     if not BOT_TOKEN:
-        raise RuntimeError("BOT_TOKEN muhit o‘zgaruvchisi topilmadi!")
+        raise RuntimeError("BOT_TOKEN topilmadi!")
     app = ApplicationBuilder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.Document.ALL, handle_document))
